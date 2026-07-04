@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="Waffle Factory">
+    <meta property="og:type" content="website">
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="shortcut icon" href="../assets/img/logo.png" type="image/x-icon">
+    <title>Waffle Factory | Dashboard</title>
+</head>
+<body>
+
+
+<!-- LOADER -->
+<div id="main-loader">
+   
+   
+    <div class="loader-logo">Waffle <span>&</span> Pizza Factory</div>
+    <div class="loader-bar"></div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- OTP MODAL -->
+<div class="modal-backdrop" id="otpModal">
+    <div class="modal-card" id="otpBox">
+        <div class="modal-icon"><i class='bx bx-lock-alt'></i></div>
+        <h3>تأكيد الحفظ</h3>
+        <p>أدخل الكود المرسل إلى تلجرام</p>
+        <div class="otp-inputs">
+            <input type="text" maxlength="1" oninput="moveNext(this)">
+            <input type="text" maxlength="1" oninput="moveNext(this)">
+            <input type="text" maxlength="1" oninput="moveNext(this)">
+            <input type="text" maxlength="1" oninput="moveNext(this)">
+            <input type="text" maxlength="1" oninput="moveNext(this)">
+            <input type="text" maxlength="1" oninput="moveNext(this)">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="verifyPin()">
+            <i class='bx bx-check'></i> تأكيد وحفظ
+        </button>
+        <button class="btn-cancel" onclick="closeOtp()">إلغاء</button>
+    </div>
+</div>
+
+<!-- CATEGORY ICON PICKER MODAL -->
+<div class="modal-backdrop" id="catIconPickerModal">
+    <div class="cat-icon-picker-card">
+        <div class="cat-icon-picker-head">
+            <h3><i class='bx bx-image-add'></i> اختر أيقونة</h3>
+            <button class="cat-icon-picker-close" onclick="closeCatIconPicker()"><i class='bx bx-x'></i></button>
+        </div>
+        <div class="cat-icon-picker-grid" id="catIconPickerGrid"></div>
+    </div>
+</div>
+
+<!-- PRODUCT EDIT MODAL -->
+<div class="pmodal-backdrop" id="productModal">
+    <div class="pmodal-card" id="productModalCard">
+        <div class="pmodal-handle"></div>
+        <div class="pmodal-header">
+            <h3 id="pmodalTitle">تعديل الوجبة</h3>
+            <button class="pmodal-close" onclick="closeProductModal()"><i class='bx bx-x'></i></button>
+        </div>
+        <div class="pmodal-body" id="pmodalBody"><!-- filled by renderProductModal() --></div>
+        <div class="pmodal-footer">
+            <button class="btn btn-ghost" style="flex:0" onclick="closeProductModal()">إلغاء</button>
+            <button class="btn btn-primary" onclick="closeProductModal()">
+                <i class='bx bx-check'></i> تم
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-logo">
+            <img src="../assets/img/logo.png" alt="Waffle Factory " width="50px">
+            <div>
+                <h2>Waffle <span>&</span> Pizza<br>Factory</h2>
+                <p><i class='bx bxs-map-pin'></i> فرع سمسطا</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-label">لوحة التحكم</span>
+            <button class="nav-item active" onclick="switchSection('products', this)">
+                <i class='bx bx-food-menu'></i>
+                <span>المنتجات</span>
+            </button>
+            <button class="nav-item" onclick="switchSection('categories', this)">
+                <i class='bx bx-category'></i>
+                <span>الأقسام</span>
+            </button>
+            <button class="nav-item" onclick="switchSection('addons', this)">
+                <i class='bx bx-add-to-queue'></i>
+                <span>الإضافات</span>
+            </button>
+            <button class="nav-item" onclick="switchSection('settings', this)">
+                <i class='bx bx-cog'></i>
+                <span>الإعدادات</span>
+            </button>
+<button class="nav-item nav-item-soon" disabled title="قريباً">
+    <i class='bx bx-bar-chart'></i>
+    <span>التقارير</span>
+    <span class="nav-soon-badge">قريباً</span>
+</button>
+<button class="nav-item nav-item-soon" disabled title="قريباً">
+    <i class='bx bx-data'></i>
+    <span>البيانات</span>
+    <span class="nav-soon-badge">قريباً</span>
+</button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="store-badge">
+                <div class="store-dot" id="sidebarDot"></div>
+                <div>
+                    <strong id="sidebarStatus">المطعم مفتوح</strong>
+                    
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-content">
+
+        <!-- PAUSE BANNER -->
+        <div id="pause-banner">
+            <i class='bx bx-pause-circle'></i>
+            الطلبات موقفة حالياً — العملاء لا يستطيعون الطلب
+            <i class='bx bx-pause-circle'></i>
+        </div>
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <div>
+                    <div class="page-title" id="pageTitle">المنتجات</div>
+                    <div class="page-breadcrumb">Waffle & Pizza Factory &rsaquo; <span id="pageSub">إدارة المنتجات</span></div>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <div id="status-bar">
+                    <i class='bx bx-check-circle'></i> جاهز
+                </div>
+                <button class="btn btn-warning" id="pauseBtn" onclick="togglePauseOrders()">
+                    <i class='bx bx-pause-circle'></i>
+                    <span id="pauseBtnText">إيقاف الطلبات</span>
+                </button>
+                <button class="btn btn-primary" id="topSaveBtn" onclick="handleTopSave()">
+                    <i class='bx bx-cloud-upload' id="topSaveIcon"></i> <span id="topSaveText">حفظ المنتجات</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <div class="content-area">
+
+            <!-- ── PRODUCTS SECTION ── -->
+            <div class="tab-section active" id="sec-products">
+
+                <!-- STATS -->
+                <div class="stats-row">
+                    <div class="stat-card c-orange">
+                        <div class="stat-icon orange"><i class='bx bx-food-menu'></i></div>
+                        <div class="stat-body">
+                            <small>إجمالي الأصناف</small>
+                            <div class="stat-num" id="total-count">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card c-green">
+                        <div class="stat-icon green"><i class='bx bx-trending-up'></i></div>
+                        <div class="stat-body">
+                            <small>الأكثر مبيعاً</small>
+                            <div class="stat-num" id="hot-count">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card c-amber">
+                        <div class="stat-icon amber"><i class='bx bx-purchase-tag'></i></div>
+                        <div class="stat-body">
+                            <small>عروض </small>
+                            <div class="stat-num" id="offer-count">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card c-gray">
+                        <div class="stat-icon gray"><i class='bx bx-hide'></i></div>
+                        <div class="stat-body">
+                            <small>غير متوفر</small>
+                            <div class="stat-num" id="hidden-count">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FILTER BAR -->
+                <div class="filter-bar">
+                    <div class="filter-row">
+                        <div class="search-wrap">
+                            <i class='bx bx-search'></i>
+                            <input type="text" id="searchInput" placeholder="ابحث عن وجبتك..." oninput="handleFilters()">
+                        </div>
+                        <select class="filter-select" id="categoryFilter" onchange="onSelectChange()">
+                            <option value="all">كل الأصناف</option>
+                        </select>
+                    </div>
+                    <div class="chips-row" id="chipsRow"></div>
+                </div>
+
+                <!-- PRODUCTS GRID -->
+                <div class="products-grid" id="productsGrid"></div>
+            </div>
+
+            <!-- ── CATEGORIES SECTION ── -->
+            <div class="tab-section" id="sec-categories">
+                <div class="section-header">
+                    <div class="section-title" style="display: none;">إدارة أقسام المنيو</div>
+                </div>
+                <p style="font-size:13px;color:var(--text-3);margin-bottom:20px ;display: none;">
+                    اسحب لإعادة الترتيب — تقدر تحفظ في أي وقت من زرار <strong style="color:var(--brand)">"حفظ الأقسام"</strong> في أعلى الصفحة
+                </p>
+
+                <div class="cat-manager-card">
+                                 <div class="cat-preview-row" id="catPreview"></div>
+
+                    <div class="add-cat-card">
+                        <span style="font-size:12px;color:var(--text-3);white-space:nowrap">إضافة:</span>
+                        <button type="button" class="new-cat-icon-btn" onclick="openCatIconPicker('new')" title="اختر أيقونة">
+                            <i id="newCatIconPreview" class="bx bx-category"></i>
+                        </button>
+                        <input type="hidden" id="newCatIcon" value="">
+                        <input type="text" id="newCatLabel" placeholder="اسم القسم">
+                        <button class="btn btn-primary" onclick="addCategory()" style="white-space:nowrap">
+                            <i class='bx bx-plus'></i> إضافة
+                        </button>
+                    </div>
+
+ <div id="catList"></div>
+
+      
+                </div>
+            </div>
+
+            <!-- ── ADDONS SECTION ── -->
+            <div class="tab-section" id="sec-addons">
+
+                <div class="stats-row">
+                    <div class="stat-card c-orange">
+                        <div class="stat-icon orange"><i class='bx bx-add-to-queue'></i></div>
+                        <div class="stat-body">
+                            <small>إجمالي الإضافات</small>
+                            <div class="stat-num" id="addon-total-count">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card c-green">
+                        <div class="stat-icon green"><i class='bx bx-check-circle'></i></div>
+                        <div class="stat-body">
+                            <small>متوفرة</small>
+                            <div class="stat-num" id="addon-active-count">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card c-gray">
+                        <div class="stat-icon gray"><i class='bx bx-hide'></i></div>
+                        <div class="stat-body">
+                            <small>غير متوفرة</small>
+                            <div class="stat-num" id="addon-hidden-count">0</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-header">
+                    <div class="section-title" style="display: none;">إدارة الإضافات</div>
+                </div>
+                <p style="font-size:13px;color:var(--text-3);margin-bottom:20px;display: none;">
+                    أضف الإضافات هنا (ثومية، جبنة، صوصات...) ثم اربطها بالمنتجات من تاب "المنتجات" — واحفظ من زرار <strong style="color:var(--brand)">"حفظ الإضافات"</strong> في الأعلى
+                </p>
+
+                <!-- ADD ADDON CARD -->
+                <div class="add-cat-card" style="margin-bottom:20px">
+                    <span style="font-size:12px;color:var(--text-3);white-space:nowrap">إضافة جديدة:</span>
+                    <input type="text" id="newAddonName" placeholder="اسم الإضافة (مثال: ثومية)">
+                    <input type="number" id="newAddonPrice" placeholder="السعر (ج.م)" style="max-width:120px">
+                    <button class="btn btn-primary" onclick="addAddon()" style="white-space:nowrap">
+                        <i class='bx bx-plus'></i> إضافة
+                    </button>
+                </div>
+
+                <!-- ADDONS GRID -->
+                <div class="addons-grid" id="addonsGrid"></div>
+            </div>
+
+
+            <!-- SETTINGS SECTION -->
+            <div class="tab-section" id="sec-settings">
+
+                <div class="section-header">
+                    <div class="section-title" style="display: none;">إعدادات المطعم</div>
+                </div>
+                <p style="font-size:13px;color:var(--text-3);margin-bottom:20px;display: none;">
+                    عدّل أي حقل وهيُحفظ من زرار <strong style="color:var(--brand)">"حفظ الإعدادات"</strong> في أعلى الصفحة
+                </p>
+
+                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(340px,1fr)); gap:24px;">
+
+                    <!-- معلومات المطعم -->
+                    <div class="settings-card">
+                        <div class="settings-card-head">
+                            <div class="stat-icon orange" style="width:34px;height:34px;font-size:16px;"><i class="bx bx-store"></i></div>
+                            <span class="section-title">معلومات المطعم</span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <div><label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:5px;">اسم المطعم</label>
+                            <input class="filter-select" style="width:100%;border-radius:var(--radius-sm);padding:9px 12px;" id="set-name" placeholder="اسم المطعم"></div>
+
+                            <div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+                                    <label style="font-size:11px;font-weight:700;color:var(--text-3);">أرقام التواصل</label>
+                                    <button class="btn btn-outline-brand" style="padding:4px 10px;font-size:11px;" onclick="addPhoneRow()">
+                                        <i class="bx bx-plus"></i> رقم جديد
+                                    </button>
+                                </div>
+                                <div id="phonesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+                            </div>
+
+                            <div><label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:5px;">العنوان</label>
+                            <input class="filter-select" style="width:100%;border-radius:var(--radius-sm);padding:9px 12px;" id="set-address" placeholder="عنوان الفرع"></div>
+                            <div><label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:5px;">رابط الخريطة</label>
+                            <input class="filter-select" style="width:100%;border-radius:var(--radius-sm);padding:9px 12px;" id="set-maplink" placeholder="https://maps.app.goo.gl/..."></div>
+                        </div>
+                    </div>
+
+                    <!-- بيانات الدفع -->
+                    <div class="settings-card">
+                        <div class="settings-card-head">
+                            <div class="stat-icon green" style="width:34px;height:34px;font-size:16px;"><i class="bx bx-wallet"></i></div>
+                            <span class="section-title">بيانات الدفع</span>
+                        </div>
+                        <p style="font-size:12px;color:var(--text-3);margin-bottom:14px; display: none;"></p>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <div><label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:5px;">حساب InstaPay</label>
+                            <input class="filter-select" style="width:100%;border-radius:var(--radius-sm);padding:9px 12px;" id="set-instapay" placeholder="yourname@instapay"></div>
+                            <div><label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:5px;">اسم صاحب حساب InstaPay (اختياري)</label>
+                            <input class="filter-select" style="width:100%;border-radius:var(--radius-sm);padding:9px 12px;" id="set-instapay-name" placeholder="مثال: محمد أحمد"></div>
+                            <div>
+                                <label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:5px;">رابط التحويل InstaPay (اختياري)</label>
+                                <input class="filter-select" style="width:100%;border-radius:var(--radius-sm);padding:9px 12px;" id="set-instapay-link" placeholder="https://ipn.eg/S/...">
+                                <p style="font-size:10.5px;color:var(--text-3);margin-top:4px;line-height:1.5; display:none">
+                                    <i class="bx bx-info-circle"></i>
+                               
+                                </p>
+                            </div>
+                            <div><label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:5px;">رقم المحفظة</label>
+                            <input class="filter-select" style="width:100%;border-radius:var(--radius-sm);padding:9px 12px;" id="set-wallet" placeholder="01xxxxxxxxx" type="tel"></div>
+                            <div><label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:5px;">اسم صاحب المحفظة (اختياري)</label>
+                            <input class="filter-select" style="width:100%;border-radius:var(--radius-sm);padding:9px 12px;" id="set-wallet-name" placeholder="مثال: محمد أحمد"></div>
+                        </div>
+                    </div>
+
+                    <!-- مواعيد العمل -->
+                    <div class="settings-card">
+                        <div class="settings-card-head">
+                            <div class="stat-icon amber" style="width:34px;height:34px;font-size:16px;"><i class="bx bx-time-five"></i></div>
+                            <span class="section-title">مواعيد العمل</span>
+                        </div>
+                        <p style="font-size:12px;color:var(--text-3);margin-bottom:14px; display: none;">حدد مواعيد كل يوم — الأيام المتشابهة بتتجمع تلقائياً في عرض الموقع</p>
+                        <div id="scheduleList" style="display:flex;flex-direction:column;gap:8px;"></div>
+                    </div>
+
+                    <!-- مناطق التوصيل -->
+                    <div class="settings-card">
+                        <div class="settings-card-head" style="justify-content:space-between;">
+                            <div style="display:flex;align-items:center;gap:8px;">
+                                <div class="stat-icon green" style="width:34px;height:34px;font-size:16px;"><i class="bx bx-map"></i></div>
+                                <span class="section-title">مناطق التوصيل</span>
+                            </div>
+                            <button class="btn btn-outline-brand" style="padding:6px 12px;font-size:12px;" onclick="addAreaRow()">
+                                <i class="bx bx-plus"></i> إضافة منطقة
+                            </button>
+                        </div>
+                        <div id="areasList" style="display:flex;flex-direction:column;gap:8px;"></div>
+                    </div>
+
+                    <!-- طرق الدفع -->
+                    <div class="settings-card">
+                        <div class="settings-card-head">
+                            <div class="stat-icon orange" style="width:34px;height:34px;font-size:16px;"><i class="bx bx-credit-card"></i></div>
+                            <span class="section-title">طرق الدفع</span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:14px;">
+                            <div style="background:var(--bg);border-radius:var(--radius-sm);padding:14px;">
+                                <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+                                    <i class="bx bx-restaurant" style="color:var(--brand);"></i> تيك اوي
+                                </div>
+                                <div style="display:flex;flex-direction:column;gap:8px;">
+                                    <label class="toggle-row" style="cursor:pointer;"><div class="toggle-label">كاش</div><input type="checkbox" class="sw" id="pay-dinein-cash"></label>
+                                    <label class="toggle-row" style="cursor:pointer;"><div class="toggle-label">InstaPay</div><input type="checkbox" class="sw" id="pay-dinein-instapay"></label>
+                                    <label class="toggle-row" style="cursor:pointer;"><div class="toggle-label">محفظة</div><input type="checkbox" class="sw" id="pay-dinein-wallet"></label>
+                                </div>
+                            </div>
+                            <div style="background:var(--bg);border-radius:var(--radius-sm);padding:14px;">
+                                <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:6px;">
+                                    <i class="bx bx-cycling" style="color:var(--brand);"></i> توصيل 
+                                </div>
+                                <div style="display:flex;flex-direction:column;gap:8px;">
+                                    <label class="toggle-row" style="cursor:pointer;"><div class="toggle-label">كاش</div><input type="checkbox" class="sw" id="pay-delivery-cash"></label>
+                                    <label class="toggle-row" style="cursor:pointer;"><div class="toggle-label">InstaPay</div><input type="checkbox" class="sw" id="pay-delivery-instapay"></label>
+                                    <label class="toggle-row" style="cursor:pointer;"><div class="toggle-label">محفظة</div><input type="checkbox" class="sw" id="pay-delivery-wallet"></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- السوشيال ميديا -->
+                    <div class="settings-card">
+                        <div class="settings-card-head">
+                            <div class="stat-icon green" style="width:34px;height:34px;font-size:16px;"><i class="bx bx-share-alt"></i></div>
+                            <span class="section-title">السوشيال ميديا</span>
+                        </div>
+                        <p style="font-size:12px;color:var(--text-3);margin-bottom:14px; display:none;">فعّل/أخفي + ضع الرابط لكل منصة</p>
+                        <div id="socialList" style="display:flex;flex-direction:column;gap:10px;"></div>
+                    </div>
+
+                    <!-- المظهر -->
+                    <div class="settings-card" style="display:none;">
+                        <div class="settings-card-head">
+                            <div class="stat-icon amber" style="width:34px;height:34px;font-size:16px;"><i class="bx bx-palette"></i></div>
+                            <span class="section-title">المظهر</span>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:16px;">
+                            <div>
+                                <label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:8px;">اللون الاساسي للموقع (Primary)</label>
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <input type="color" id="set-color" value="#b7410e"
+                                        style="width:48px;height:48px;border:2px solid var(--border);border-radius:10px;cursor:pointer;background:none;padding:2px;"
+                                        oninput="previewColor(this.value)">
+                                    <div style="flex:1;">
+                                        <input class="filter-select" id="set-color-hex" value="#b7410e"
+                                            style="width:100%;border-radius:var(--radius-sm);padding:9px 12px;font-family:monospace;"
+                                            oninput="syncColorFromHex(this.value)" placeholder="#b7410e">
+                                        <div id="colorPreviewBar" style="height:6px;border-radius:3px;margin-top:6px;background:#b7410e;transition:background 0.3s;"></div>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+                                    <div onclick="pickColorPreset('#b7410e')" style="width:28px;height:28px;border-radius:8px;background:#b7410e;cursor:pointer;border:2px solid #ddd;" title="#b7410e"></div>
+                                    <div onclick="pickColorPreset('#e74c3c')" style="width:28px;height:28px;border-radius:8px;background:#e74c3c;cursor:pointer;border:2px solid #ddd;" title="#e74c3c"></div>
+                                    <div onclick="pickColorPreset('#27ae60')" style="width:28px;height:28px;border-radius:8px;background:#27ae60;cursor:pointer;border:2px solid #ddd;" title="#27ae60"></div>
+                                    <div onclick="pickColorPreset('#2980b9')" style="width:28px;height:28px;border-radius:8px;background:#2980b9;cursor:pointer;border:2px solid #ddd;" title="#2980b9"></div>
+                                    <div onclick="pickColorPreset('#8e44ad')" style="width:28px;height:28px;border-radius:8px;background:#8e44ad;cursor:pointer;border:2px solid #ddd;" title="#8e44ad"></div>
+                                    <div onclick="pickColorPreset('#f39c12')" style="width:28px;height:28px;border-radius:8px;background:#f39c12;cursor:pointer;border:2px solid #ddd;" title="#f39c12"></div>
+                                    <div onclick="pickColorPreset('#16213e')" style="width:28px;height:28px;border-radius:8px;background:#16213e;cursor:pointer;border:2px solid #ddd;" title="#16213e"></div>
+                                </div>
+                            </div>
+
+                            <div style="border-top:1px solid var(--border);padding-top:16px;display:flex;gap:14px;flex-wrap:wrap;">
+                                <div style="flex:1;min-width:140px;">
+                                    <label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:8px;">اللون الثانوي (Secondary)</label>
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                        <input type="color" id="set-color-secondary" value="#8b320a"
+                                            style="width:38px;height:38px;border:2px solid var(--border);border-radius:8px;cursor:pointer;background:none;padding:2px;"
+                                            oninput="previewSecondaryColor(this.value)">
+                                        <input class="filter-select" id="set-color-secondary-hex" value="#8b320a"
+                                            style="width:100%;border-radius:var(--radius-sm);padding:8px 10px;font-family:monospace;font-size:12px;"
+                                            oninput="syncSecondaryColorFromHex(this.value)" placeholder="#8b320a">
+                                    </div>
+                                </div>
+                                <div style="flex:1;min-width:140px;">
+                                    <label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:8px;">لون مميز (Accent)</label>
+                                    <div style="display:flex;align-items:center;gap:8px;">
+                                        <input type="color" id="set-color-accent" value="#b7410e"
+                                            style="width:38px;height:38px;border:2px solid var(--border);border-radius:8px;cursor:pointer;background:none;padding:2px;"
+                                            oninput="previewAccentColor(this.value)">
+                                        <input class="filter-select" id="set-color-accent-hex" value="#b7410e"
+                                            style="width:100%;border-radius:var(--radius-sm);padding:8px 10px;font-family:monospace;font-size:12px;"
+                                            oninput="syncAccentColorFromHex(this.value)" placeholder="#b7410e">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="border-top:1px solid var(--border);padding-top:16px;">
+                                <label style="font-size:11px;font-weight:700;color:var(--text-3);display:block;margin-bottom:8px;">صورة خلفية الهيدر</label>
+                                <div id="headerBgPreview" style="width:100%;height:80px;border-radius:var(--radius-sm);border:2px dashed var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;">
+                                    <span style="font-size:12px;color:var(--text-3);" id="headerBgLabel">لم يتم اختيار صورة</span>
+                                    <img id="headerBgImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">
+                                </div>
+                                <label style="margin-top:8px;display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:9px 14px;cursor:pointer;font-size:13px;color:var(--text-2);">
+                                    <i class="bx bx-cloud-upload" style="font-size:18px;color:var(--brand);"></i>
+                                    رفع صورة جديدة
+                                    <input type="file" hidden accept="image/*" onchange="uploadHeaderBg(this)">
+                                </label>
+                                <button class="btn btn-ghost" style="font-size:12px;justify-content:center;width:100%;margin-top:6px;" onclick="clearHeaderBg()">
+                                    <i class="bx bx-trash"></i> ازالة الصورة
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div><!-- /sec-settings -->
+
+        </div><!-- /content-area -->
+    </div><!-- /main-content -->
+</div><!-- /app-shell -->
+
+<!-- FAB -->
+<button class="fab" id="fab" onclick="addProduct()" title="إضافة صنف جديد">
+    <i class='bx bx-plus'></i>
+</button>
+
+
+<script src="js/config.js"></script>
+<script src="js/github-api.js"></script>
+<script src="js/image-upload.js"></script>
+<script src="js/ui-helpers.js"></script>
+<script src="js/store-status.js"></script>
+<script src="js/otp.js"></script>
+<script src="js/icon-picker.js"></script>
+<script src="js/products.js"></script>
+<script src="js/categories.js"></script>
+<script src="js/addons.js"></script>
+<script src="js/settings.js"></script>
+<script src="js/init.js"></script>
+
+<script src="js/auth-guard.js"></script>
+
+</body>
+</html>

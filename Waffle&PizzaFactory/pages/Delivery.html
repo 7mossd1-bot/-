@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="Waffle & Pizza Factory">
+    <meta property="og:description" content="أفضل وأشهى الوجبات السريعة في سمسطا! استمتع بوافل، بيتزا، برجر، كريب، ومقبلات لذيذة مع عروض حصرية وأسعار لا تقاوم. زورنا اليوم لتجربة طعام لا تُنسى!">
+    <meta property="og:image" content="../../assets/photo/Untitled.png">
+    <meta property="og:type" content="website">
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="../../css/desin.css">
+    <link rel="shortcut icon" href="../../assets/photo/Untitled.png" type="image/x-icon">
+    <link rel="manifest" href="../../manifest.json">
+
+    <title>Waffle & Pizza Factory</title>
+
+    <style>
+        :root {
+            --main-color: #b7410e;
+            --main-hover: #96350b;
+            --bg-body: #f4f7f6;
+            --white: #ffffff;
+            --text-dark: #2d3436;
+            --text-light: #636e72;
+            --success: #27ae60;
+            --error: #e74c3c;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        #customAlert {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 25px;
+            border-radius: 12px;
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 9999;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .app-card {
+            max-width: 400px;
+            width: 90%;
+            background: var(--white);
+            padding: 40px 25px;
+            border-radius: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .logo-wrapper {
+            width: 100px;
+            height: 100px;
+            background: #fff;
+            margin: -85px auto 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
+            border: 4px solid var(--white);
+        }
+
+        .logo-wrapper img {
+            max-width: 75%;
+            height: auto;
+        }
+
+        .header-title {
+            color: var(--text-dark);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header-desc {
+            color: var(--text-light);
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        #cCode {
+            width: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+            border-radius: 12px;
+            border: 2px solid #eee;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 5px;
+            text-align: center;
+            outline: none;
+            color: var(--main-color);
+            transition: 0.3s;
+        }
+
+        #cCode:focus {
+            border-color: var(--main-color);
+        }
+
+        input::-webkit-outer-spin-button,
+        input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+        .btn-action {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-check { background: var(--main-color); color: white; }
+        .btn-check:hover { background: var(--main-hover); }
+
+        #confirmBox {
+            display: none;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 15px;
+            background: #fdf2ed;
+            border: 1px solid #fad7c7;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        #orderNumDisplay {
+            font-size: 26px;
+            color: var(--text-dark);
+            margin: 5px 0 15px;
+            font-weight: 800;
+        }
+
+        .btn-confirm { background: var(--success); color: white; }
+    </style>
+</head>
+<body>
+
+<div id="customAlert">
+    <i id="alertIcon" class='bx'></i>
+    <span id="alertMsg"></span>
+</div>
+
+<div class="app-card">
+    <div class="logo-wrapper">
+        <img src="../assets/img/logo.png" alt="Logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1160/1160515.png'">
+    </div>
+
+    <h3 class="header-title">تأكيد استلام الطلب</h3>
+    <p class="header-desc">يرجى إدخال كود التحقق المكون من 6 أرقام</p>
+
+    <div class="input-group">
+        <input type="number" id="cCode" placeholder="000000"
+               oninput="if(this.value.length > 6) this.value = this.value.slice(0, 6);"
+               pattern="\d*" inputmode="numeric">
+    </div>
+
+    <button id="btnCheck" onclick="checkCode()" class="btn-action btn-check">
+        <span>التحقق من الكود</span>
+        <i class='bx bx-search-alt-2'></i>
+    </button>
+
+    <div id="confirmBox">
+        <span style="font-size: 12px; color: #666;">رقم الطلب  :</span>
+        <h2 id="orderNumDisplay">#---</h2>
+        <button id="btnFinalConfirm" onclick="finalUpdate()" class="btn-action btn-confirm">
+            <span>تأكيد التوصيل</span>
+            <i class='bx bx-check-double'></i>
+        </button>
+    </div>
+</div>
+
+<script src="../js/delivery-confirm.js"></script>
+
+</body>
+</html>
